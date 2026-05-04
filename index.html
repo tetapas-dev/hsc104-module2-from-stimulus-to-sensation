@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Stimulus to Sensation — Module 2 Learning Activity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Epilogue:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#F5F2ED; --surface:#FFFFFF; --ink:#1C1917; --ink-mid:#44403C; --ink-muted:#78716C;
+  --border:#E7E5E4; --border-md:#D6D3D1;
+  --stimulus:#C2410C; --stim-lt:#FFF7ED; --stim-mid:#FED7AA;
+  --neural:#0F766E; --neural-lt:#F0FDFA; --neural-mid:#99F6E4;
+  --receptor:#7C3AED; --recep-lt:#F5F3FF; --recep-mid:#DDD6FE;
+  --correct:#15803D; --correct-lt:#F0FDF4;
+  --wrong:#B91C1C; --wrong-lt:#FEF2F2;
+  --blue:#1D4ED8; --blue-lt:#EFF6FF; --blue-mid:#BFDBFE;
+  --rad-sm:6px; --rad-md:12px; --rad-lg:20px; --rad-xl:28px;
+}
+html { font-size:16px; }
+body { font-family:'Epilogue',sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; padding-bottom:5rem; }
+
+.hero { background:var(--ink); padding:3.5rem 2rem 3rem; position:relative; overflow:hidden; }
+.hero-glow-1 { position:absolute; top:-80px; right:-80px; width:360px; height:360px; border-radius:50%; background:radial-gradient(circle,rgba(194,65,12,0.25) 0%,transparent 65%); pointer-events:none; }
+.hero-glow-2 { position:absolute; bottom:-60px; left:5%; width:280px; height:280px; border-radius:50%; background:radial-gradient(circle,rgba(15,118,110,0.2) 0%,transparent 65%); pointer-events:none; }
+.hero-inner { max-width:760px; margin:0 auto; position:relative; z-index:1; }
+.hero-eyebrow { display:flex; align-items:center; gap:10px; margin-bottom:1.5rem; }
+.hero-tag { font-size:10px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:rgba(255,255,255,0.45); border:1px solid rgba(255,255,255,0.15); padding:4px 10px; border-radius:99px; }
+.hero-title { font-family:'Playfair Display',serif; font-size:clamp(32px,6vw,52px); color:#fff; line-height:1.1; margin-bottom:0.75rem; font-weight:700; }
+.hero-title em { font-style:italic; color:#FB923C; }
+.hero-subtitle { font-size:14.5px; color:rgba(255,255,255,0.5); line-height:1.65; max-width:560px; margin-bottom:2rem; }
+.hero-scenario { display:flex; gap:14px; align-items:flex-start; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:var(--rad-lg); padding:1.25rem 1.5rem; margin-bottom:2rem; }
+.scenario-icon { font-size:28px; flex-shrink:0; margin-top:2px; }
+.scenario-text { font-family:'Playfair Display',serif; font-size:15.5px; font-style:italic; color:rgba(255,255,255,0.85); line-height:1.6; }
+.scenario-text strong { color:#FB923C; font-style:normal; }
+.hero-meta { display:flex; flex-wrap:wrap; gap:10px; }
+.meta-pill { font-size:11.5px; color:rgba(255,255,255,0.45); border:1px solid rgba(255,255,255,0.12); padding:4px 12px; border-radius:99px; }
+
+.page-body { max-width:760px; margin:0 auto; padding:0 1.25rem; }
+.attribution { margin:1.5rem 0 1rem; padding:11px 16px; background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--neural); border-radius:var(--rad-sm); font-size:12px; color:var(--ink-muted); line-height:1.6; }
+.attribution strong { color:var(--ink); }
+
+.progress { display:flex; gap:5px; margin-bottom:1.25rem; }
+.prog-seg { flex:1; height:2px; background:var(--border); border-radius:2px; transition:background 0.5s; }
+.prog-seg.active { background:var(--stimulus); }
+.prog-seg.done { background:var(--neural); }
+
+.part-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:1.5rem; }
+.tab-btn { padding:10px 8px; border:1px solid var(--border); border-radius:var(--rad-md); background:var(--surface); font-family:'Epilogue',sans-serif; font-size:12px; font-weight:600; color:var(--ink-muted); cursor:pointer; text-align:center; line-height:1.3; transition:all 0.2s; }
+.tab-btn:hover { background:var(--bg); color:var(--ink); }
+.tab-btn.active { border-color:var(--stimulus); color:var(--stimulus); background:var(--stim-lt); }
+.tab-btn.done { border-color:var(--neural); color:var(--neural); background:var(--neural-lt); }
+.tab-num { display:block; font-size:10px; font-weight:400; opacity:0.6; margin-bottom:2px; }
+
+.panel { display:none; }
+.panel.visible { display:block; animation:fadeUp 0.3s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+.part-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--rad-xl); overflow:hidden; margin-bottom:1rem; }
+.part-card-header { padding:1.5rem 1.75rem 1.25rem; border-bottom:1px solid var(--border); position:relative; }
+.part-accent { position:absolute; top:0; left:0; right:0; height:3px; }
+.accent-stimulus { background:linear-gradient(90deg,var(--stimulus),#FB923C); }
+.accent-neural { background:linear-gradient(90deg,var(--neural),#2DD4BF); }
+.accent-receptor { background:linear-gradient(90deg,var(--receptor),#A78BFA); }
+.part-eyebrow { font-size:10.5px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:6px; margin-top:8px; }
+.part-title { font-family:'Playfair Display',serif; font-size:24px; color:var(--ink); margin-bottom:6px; line-height:1.2; }
+.part-desc { font-size:14px; color:var(--ink-mid); line-height:1.65; }
+.part-body { padding:1.5rem 1.75rem; }
+
+.resource-tag { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:99px; font-size:11.5px; font-weight:600; margin-bottom:1rem; font-family:'Epilogue',sans-serif; }
+.resource-tag.textbook { background:var(--stim-lt); color:var(--stimulus); border:1px solid var(--stim-mid); }
+.resource-tag.video { background:var(--neural-lt); color:var(--neural); border:1px solid var(--neural-mid); }
+.resource-tag.compare { background:var(--recep-lt); color:var(--receptor); border:1px solid var(--recep-mid); }
+
+.scenario-callout { display:flex; gap:12px; padding:14px 16px; background:var(--stim-lt); border:1px solid var(--stim-mid); border-radius:var(--rad-md); margin-bottom:1.25rem; }
+.scenario-callout-icon { font-size:20px; flex-shrink:0; margin-top:2px; }
+.scenario-callout p { font-family:'Playfair Display',serif; font-size:14px; font-style:italic; color:var(--stimulus); line-height:1.65; }
+.scenario-callout p strong { font-style:normal; }
+
+.instr { background:var(--bg); border:1px solid var(--border); border-radius:var(--rad-md); padding:1rem 1.25rem; margin-bottom:1.25rem; font-size:14px; color:var(--ink-mid); line-height:1.7; }
+.instr strong { color:var(--ink); }
+
+.mcq-set { margin:1.25rem 0; }
+.mcq-set-label { font-size:10.5px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:12px; font-family:'Epilogue',sans-serif; }
+.mcq-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--rad-md); padding:1.1rem 1.25rem; margin-bottom:10px; }
+.mcq-num { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:5px; }
+.mcq-q { font-size:14px; font-weight:500; color:var(--ink); line-height:1.55; margin-bottom:10px; }
+.mcq-opts { display:flex; flex-direction:column; gap:6px; }
+.mcq-opt { display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--border); border-radius:var(--rad-sm); background:var(--surface); font-family:'Epilogue',sans-serif; font-size:13.5px; color:var(--ink-mid); cursor:pointer; text-align:left; transition:all 0.15s; width:100%; }
+.mcq-opt:hover:not(:disabled) { border-color:var(--stimulus); background:var(--stim-lt); color:var(--stimulus); }
+.mcq-opt:disabled { cursor:default; }
+.mcq-opt.correct { border-color:var(--correct); background:var(--correct-lt); color:var(--correct); }
+.mcq-opt.wrong { border-color:var(--wrong); background:var(--wrong-lt); color:var(--wrong); }
+.mcq-opt.reveal { border-color:var(--correct); background:var(--correct-lt); color:var(--correct); opacity:0.55; }
+.mcq-letter { width:22px; height:22px; border-radius:50%; border:1.5px solid currentColor; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; }
+.mcq-feedback { display:flex; gap:8px; margin-top:10px; padding:10px 12px; border-radius:var(--rad-sm); align-items:flex-start; }
+.mcq-fb-icon { font-size:14px; flex-shrink:0; margin-top:1px; }
+.mcq-fb-text { font-size:13px; color:var(--ink-mid); line-height:1.6; }
+.mcq-score { font-size:12.5px; font-weight:600; color:var(--neural); margin-top:8px; text-align:right; }
+
+.ta-label { display:block; font-size:13.5px; color:var(--ink-mid); margin-bottom:7px; line-height:1.55; font-weight:500; }
+.rex-ta { width:100%; min-height:100px; padding:12px 14px; font-family:'Epilogue',sans-serif; font-size:14px; line-height:1.65; color:var(--ink); background:var(--bg); border:1px solid var(--border-md); border-radius:var(--rad-md); resize:vertical; transition:border-color 0.2s; }
+.rex-ta:focus { outline:none; border-color:var(--neural); box-shadow:0 0 0 3px rgba(15,118,110,0.08); }
+.rex-ta::placeholder { color:#B8B0A8; }
+.ta-footer { display:flex; align-items:center; justify-content:space-between; margin-top:5px; gap:8px; }
+.ta-note { font-size:11px; color:var(--ink-muted); font-style:italic; display:flex; align-items:center; gap:4px; }
+.ta-note-dot { width:4px; height:4px; border-radius:50%; background:var(--border-md); flex-shrink:0; }
+.copy-btn { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:99px; border:1px solid var(--border-md); background:var(--surface); font-family:'Epilogue',sans-serif; font-size:11px; font-weight:600; color:var(--ink-muted); cursor:pointer; transition:all 0.2s; }
+.copy-btn:hover,.copy-btn.copied { border-color:var(--neural); color:var(--neural); background:var(--neural-lt); }
+.word-count { font-size:11.5px; color:var(--ink-muted); text-align:right; margin-top:4px; transition:color 0.3s; }
+.word-count.active { color:var(--neural); }
+
+
+
+.divider { height:1px; background:var(--border); margin:1.5rem 0; }
+.mylearn-notice { display:flex; gap:10px; padding:12px 14px; background:var(--blue-lt); border:1px solid var(--blue-mid); border-radius:var(--rad-md); margin-top:1rem; }
+.mylearn-dot { width:7px; height:7px; border-radius:50%; background:var(--blue); margin-top:5px; flex-shrink:0; }
+.mylearn-notice p { font-size:13px; color:var(--blue); line-height:1.6; }
+
+.action-btn { width:100%; padding:13px 20px; border-radius:var(--rad-md); border:1px solid var(--border-md); background:var(--surface); font-family:'Epilogue',sans-serif; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; transition:all 0.2s; margin-top:1.25rem; }
+.action-btn:hover { background:var(--bg); transform:translateY(-1px); }
+.action-btn.primary { background:var(--stimulus); color:white; border-color:var(--stimulus); }
+.action-btn.primary:hover { background:#9A3412; border-color:#9A3412; }
+.action-btn.success { background:var(--neural); color:white; border-color:var(--neural); }
+.action-btn.success:hover { background:#0C5E57; border-color:#0C5E57; }
+
+.completion { background:var(--surface); border:1px solid var(--border); border-radius:var(--rad-xl); padding:3rem 2rem; text-align:center; }
+.comp-icon { width:60px; height:60px; border-radius:50%; background:var(--neural-lt); border:1.5px solid var(--neural-mid); margin:0 auto 1.25rem; display:flex; align-items:center; justify-content:center; font-size:26px; }
+.comp-title { font-family:'Playfair Display',serif; font-size:28px; color:var(--ink); margin-bottom:10px; }
+.comp-body { font-size:14.5px; color:var(--ink-mid); line-height:1.7; max-width:500px; margin:0 auto 1.75rem; }
+.comp-meta { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin-bottom:1.5rem; }
+.comp-item { font-size:12px; color:var(--ink-muted); display:flex; align-items:center; gap:5px; }
+.comp-dot { width:6px; height:6px; border-radius:50%; background:var(--neural); }
+
+  /* ── Matching activity ─────────────────────────────────── */
+  .matching-wrap {
+    margin: 1.25rem 0;
+  }
+  .matching-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media(max-width:520px){ .matching-grid { grid-template-columns:1fr; gap:10px; } }
+
+  .matching-col-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+    font-family: 'Epilogue', sans-serif;
+  }
+
+  .match-item {
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--rad-md);
+    background: var(--surface);
+    font-size: 13.5px;
+    color: var(--ink-mid);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.18s;
+    line-height: 1.45;
+    position: relative;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+  }
+
+  .match-receptor {
+    font-family: 'Playfair Display', serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    justify-content: space-between;
+  }
+
+  .match-receptor:hover:not(.matched) { border-color: var(--receptor); background: var(--recep-lt); }
+  .match-receptor.selected { border-color: var(--receptor); background: var(--recep-lt); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+  .match-receptor.matched { border-color: var(--correct); background: var(--correct-lt); color: var(--correct); cursor: default; }
+  .match-receptor.wrong-flash { border-color: var(--wrong); background: var(--wrong-lt); animation: shake 0.3s ease; }
+
+  .match-stimulus:hover:not(.matched) { border-color: var(--stimulus); background: var(--stim-lt); }
+  .match-stimulus.matched { border-color: var(--correct); background: var(--correct-lt); color: var(--correct); cursor: default; }
+  .match-stimulus.wrong-flash { border-color: var(--wrong); background: var(--wrong-lt); animation: shake 0.3s ease; }
+
+  .match-tick {
+    display: none;
+    font-size: 14px;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+
+  .match-receptor.matched .match-tick { display: inline; }
+
+  .match-score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .match-score {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--neural);
+  }
+
+  .match-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border-md);
+    background: var(--surface);
+    font-family: 'Epilogue', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .match-reset:hover { border-color: var(--wrong); color: var(--wrong); }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(4px); }
+    75% { transform: translateX(-4px); }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-glow-1"></div>
+  <div class="hero-glow-2"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <span class="hero-tag">HSC103 · Module 2 · Learning Activity</span>
+    </div>
+    <h1 class="hero-title">From <em>Stimulus</em><br>to Sensation</h1>
+    <p class="hero-subtitle">In Module 1 you mapped the architecture of the nervous system. Now put it to work — follow a single sensory signal from the moment a receptor fires to the instant the brain constructs a perception.</p>
+    <div class="hero-scenario">
+      <div class="scenario-icon">🦶</div>
+      <p class="scenario-text"><strong>The scenario that runs through this activity:</strong> You step barefoot onto a sharp object. In the next few milliseconds, your nervous system detects the stimulus, classifies it, transmits it, and responds — before you are even fully aware of what happened.</p>
+    </div>
+    <div class="hero-meta">
+      <span class="meta-pill">3 parts</span>
+      <span class="meta-pill">~60 minutes</span>
+      <span class="meta-pill">Formative</span>
+      <span class="meta-pill">Post to MyLearn Discussion</span>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <div class="attribution">
+    <strong>Resources used in this activity:</strong> Marieb &amp; Keller (2021), Sections 8.1–8.7 &nbsp;·&nbsp; Professor Dave Explains (2019), <em>The Peripheral Nervous System: Nerves and Sensory Organs</em> &nbsp;·&nbsp; Teacher's Pet (2018), <em>The Sensory Receptors</em>
+  </div>
+
+  <div class="progress">
+    <div class="prog-seg active" id="prog-1"></div>
+    <div class="prog-seg" id="prog-2"></div>
+    <div class="prog-seg" id="prog-3"></div>
+  </div>
+
+  <div class="part-tabs">
+    <button class="tab-btn active" id="tab-1" onclick="goTo(1)"><span class="tab-num">Part 1 · ~20 min</span>Identify the receptor</button>
+    <button class="tab-btn" id="tab-2" onclick="goTo(2)"><span class="tab-num">Part 2 · ~20 min</span>Trace the pathway</button>
+    <button class="tab-btn" id="tab-3" onclick="goTo(3)"><span class="tab-num">Part 3 · ~20 min</span>Compare receptor types</button>
+  </div>
+
+  <!-- PANEL 1 -->
+  <div class="panel visible" id="panel-1">
+    <div class="part-card">
+      <div class="part-accent accent-stimulus"></div>
+      <div class="part-card-header">
+        <p class="part-eyebrow">Part 1 of 3 &nbsp;·&nbsp; ~20 minutes &nbsp;·&nbsp; Textbook Sections 8.1–8.3</p>
+        <h2 class="part-title">Identify the receptor</h2>
+        <p class="part-desc">Before a signal can travel anywhere, the right receptor has to detect it. This part asks you to identify the receptor type activated in the scenario and explain what makes it suited to that stimulus.</p>
+      </div>
+      <div class="part-body">
+        <div class="resource-tag textbook">📖 Marieb &amp; Keller (2021) — Sections 8.1–8.3</div>
+        <div class="scenario-callout">
+          <div class="scenario-callout-icon">🦶</div>
+          <p>You step barefoot onto a <strong>sharp object</strong>. A receptor in the skin of your foot is activated. Read Sections 8.1–8.3 of your textbook before answering the questions below.</p>
+        </div>
+        <div class="instr">
+          <strong>Step 1.</strong> Answer the knowledge check questions — use your textbook to support your answers.<br><br>
+          <strong>Step 2.</strong> Write your receptor identification response and copy it to your MyLearn discussion post.
+        </div>
+
+        <div class="mcq-set">
+          <p class="mcq-set-label">📋 Knowledge check — receptor identification</p>
+          <div class="mcq-card" id="p1-q0">
+            <p class="mcq-num">Q1 of 5</p>
+            <p class="mcq-q">Which type of sensory receptor is most likely activated when you step on a sharp object?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p1-q0',0,2,'p1',0)"><span class="mcq-letter">A</span>Thermoreceptor</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q0',1,2,'p1',0)"><span class="mcq-letter">B</span>Chemoreceptor</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q0',2,2,'p1',0)"><span class="mcq-letter">C</span>Nociceptor (pain receptor)</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q0',3,2,'p1',0)"><span class="mcq-letter">D</span>Photoreceptor</button>
+            </div>
+            <div class="mcq-feedback" id="p1-q0-fb" style="display:none;"><span class="mcq-fb-icon" id="p1-q0-icon"></span><p class="mcq-fb-text" id="p1-q0-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p1-q1">
+            <p class="mcq-num">Q2 of 5</p>
+            <p class="mcq-q">Sensory receptors that detect tissue-damaging stimuli — mechanical, thermal, or chemical — are classified as:</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p1-q1',0,1,'p1',1)"><span class="mcq-letter">A</span>Mechanoreceptors</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q1',1,1,'p1',1)"><span class="mcq-letter">B</span>Nociceptors</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q1',2,1,'p1',1)"><span class="mcq-letter">C</span>Proprioceptors</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q1',3,1,'p1',1)"><span class="mcq-letter">D</span>Baroreceptors</button>
+            </div>
+            <div class="mcq-feedback" id="p1-q1-fb" style="display:none;"><span class="mcq-fb-icon" id="p1-q1-icon"></span><p class="mcq-fb-text" id="p1-q1-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p1-q2">
+            <p class="mcq-num">Q3 of 5</p>
+            <p class="mcq-q">The sensation detected by your foot stepping on a sharp object is an example of:</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p1-q2',0,0,'p1',2)"><span class="mcq-letter">A</span>General somatic sensation</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q2',1,0,'p1',2)"><span class="mcq-letter">B</span>Visceral sensation</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q2',2,0,'p1',2)"><span class="mcq-letter">C</span>Special sense</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q2',3,0,'p1',2)"><span class="mcq-letter">D</span>Proprioception</button>
+            </div>
+            <div class="mcq-feedback" id="p1-q2-fb" style="display:none;"><span class="mcq-fb-icon" id="p1-q2-icon"></span><p class="mcq-fb-text" id="p1-q2-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p1-q3">
+            <p class="mcq-num">Q4 of 5</p>
+            <p class="mcq-q">What is the first step in sensory perception after a stimulus activates a receptor?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p1-q3',0,2,'p1',3)"><span class="mcq-letter">A</span>Motor response is generated</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q3',1,2,'p1',3)"><span class="mcq-letter">B</span>The brain constructs conscious perception</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q3',2,2,'p1',3)"><span class="mcq-letter">C</span>The stimulus is transduced into an electrical signal</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q3',3,2,'p1',3)"><span class="mcq-letter">D</span>Neurotransmitters are released at the synapse</button>
+            </div>
+            <div class="mcq-feedback" id="p1-q3-fb" style="display:none;"><span class="mcq-fb-icon" id="p1-q3-icon"></span><p class="mcq-fb-text" id="p1-q3-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p1-q4">
+            <p class="mcq-num">Q5 of 5</p>
+            <p class="mcq-q">Which component of the nervous system carries the sensory signal from the foot receptor toward the central nervous system?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p1-q4',0,1,'p1',4)"><span class="mcq-letter">A</span>Efferent (motor) neuron</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q4',1,1,'p1',4)"><span class="mcq-letter">B</span>Afferent (sensory) neuron</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q4',2,1,'p1',4)"><span class="mcq-letter">C</span>Interneuron only</button>
+              <button class="mcq-opt" onclick="answerMCQ('p1-q4',3,1,'p1',4)"><span class="mcq-letter">D</span>Autonomic motor neuron</button>
+            </div>
+            <div class="mcq-feedback" id="p1-q4-fb" style="display:none;"><span class="mcq-fb-icon" id="p1-q4-icon"></span><p class="mcq-fb-text" id="p1-q4-text"></p></div>
+          </div>
+          <div class="mcq-score" id="p1-score"></div>
+        </div>
+
+        <div class="divider"></div>
+        <label class="ta-label">Using your textbook (Marieb &amp; Keller, 2021, Sections 8.1–8.3), identify the receptor type activated in the scenario and explain why it is suited to detecting this type of stimulus. Use correct anatomical and physiological terminology.</label>
+        <textarea class="rex-ta" id="ta-1" placeholder="The receptor activated in this scenario is a nociceptor because..." oninput="updateWC('ta-1','wc-1')"></textarea>
+        <div class="ta-footer">
+          <span class="ta-note"><span class="ta-note-dot"></span>Note-taking space only — not saved and will not be submitted.</span>
+          <button class="copy-btn" id="copy-1" onclick="copyTA('ta-1','copy-1')">Copy notes</button>
+        </div>
+        <p class="word-count" id="wc-1">0 words</p>
+        <div class="mylearn-notice"><div class="mylearn-dot"></div><p>Once you have written your receptor identification response, copy it and post it to the Module 2 Learning Activity Discussion on MyLearn.</p></div>
+        <button class="action-btn primary" onclick="complete(1)">I have posted to MyLearn — move to Part 2</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 2 -->
+  <div class="panel" id="panel-2">
+    <div class="part-card">
+      <div class="part-accent accent-neural"></div>
+      <div class="part-card-header">
+        <p class="part-eyebrow">Part 2 of 3 &nbsp;·&nbsp; ~20 minutes &nbsp;·&nbsp; Professor Dave Explains (2019)</p>
+        <h2 class="part-title">Trace the pathway</h2>
+        <p class="part-desc">The receptor has fired. Now watch where that signal goes — through which divisions of the nervous system, in which direction, and why the organisation of those pathways matters.</p>
+      </div>
+      <div class="part-body">
+        <div class="resource-tag video">▶ Professor Dave Explains — The Peripheral Nervous System</div>
+        <div class="scenario-callout">
+          <div class="scenario-callout-icon">🦶</div>
+          <p>The nociceptor in your foot has fired. Watch the video in your module resources, then trace the complete pathway from the receptor to the CNS and back out to the muscle — using the scenario as your anchor.</p>
+        </div>
+        <div class="instr">
+          <strong>Step 1.</strong> Watch the Professor Dave Explains video on the Peripheral Nervous System in your module resources.<br><br>
+          <strong>Step 2.</strong> Answer the knowledge check questions below.<br><br>
+          <strong>Step 3.</strong> Write your pathway response and copy it to MyLearn as a reply to your Part 1 post.
+        </div>
+
+        <div class="mcq-set">
+          <p class="mcq-set-label">📋 Knowledge check — sensory pathways</p>
+          <div class="mcq-card" id="p2-q0">
+            <p class="mcq-num">Q1 of 5</p>
+            <p class="mcq-q">Which division of the peripheral nervous system carries the pain signal from your foot toward the central nervous system?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p2-q0',0,1,'p2',0)"><span class="mcq-letter">A</span>Efferent division</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q0',1,1,'p2',0)"><span class="mcq-letter">B</span>Afferent (sensory) division</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q0',2,1,'p2',0)"><span class="mcq-letter">C</span>Autonomic nervous system</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q0',3,1,'p2',0)"><span class="mcq-letter">D</span>Somatic motor division</button>
+            </div>
+            <div class="mcq-feedback" id="p2-q0-fb" style="display:none;"><span class="mcq-fb-icon" id="p2-q0-icon"></span><p class="mcq-fb-text" id="p2-q0-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p2-q1">
+            <p class="mcq-num">Q2 of 5</p>
+            <p class="mcq-q">After the sensory signal reaches the spinal cord, which structure integrates the signal and initiates a reflex response?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p2-q1',0,2,'p2',1)"><span class="mcq-letter">A</span>The cerebral cortex</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q1',1,2,'p2',1)"><span class="mcq-letter">B</span>The thalamus</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q1',2,2,'p2',1)"><span class="mcq-letter">C</span>The spinal cord via interneurons</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q1',3,2,'p2',1)"><span class="mcq-letter">D</span>The cerebellum</button>
+            </div>
+            <div class="mcq-feedback" id="p2-q1-fb" style="display:none;"><span class="mcq-fb-icon" id="p2-q1-icon"></span><p class="mcq-fb-text" id="p2-q1-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p2-q2">
+            <p class="mcq-num">Q3 of 5</p>
+            <p class="mcq-q">The motor signal that causes your foot to withdraw travels via which pathway?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p2-q2',0,0,'p2',2)"><span class="mcq-letter">A</span>Somatic efferent pathway — voluntary skeletal muscle control</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q2',1,0,'p2',2)"><span class="mcq-letter">B</span>Autonomic efferent pathway — involuntary smooth muscle control</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q2',2,0,'p2',2)"><span class="mcq-letter">C</span>Afferent sensory pathway back to the receptor</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q2',3,0,'p2',2)"><span class="mcq-letter">D</span>Sympathetic division of the ANS</button>
+            </div>
+            <div class="mcq-feedback" id="p2-q2-fb" style="display:none;"><span class="mcq-fb-icon" id="p2-q2-icon"></span><p class="mcq-fb-text" id="p2-q2-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p2-q3">
+            <p class="mcq-num">Q4 of 5</p>
+            <p class="mcq-q">Which term describes the conversion of a stimulus into an electrical signal by a sensory receptor?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p2-q3',0,3,'p2',3)"><span class="mcq-letter">A</span>Integration</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q3',1,3,'p2',3)"><span class="mcq-letter">B</span>Perception</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q3',2,3,'p2',3)"><span class="mcq-letter">C</span>Propagation</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q3',3,3,'p2',3)"><span class="mcq-letter">D</span>Transduction</button>
+            </div>
+            <div class="mcq-feedback" id="p2-q3-fb" style="display:none;"><span class="mcq-fb-icon" id="p2-q3-icon"></span><p class="mcq-fb-text" id="p2-q3-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p2-q4">
+            <p class="mcq-num">Q5 of 5</p>
+            <p class="mcq-q">Why does the withdrawal reflex happen before you consciously feel pain?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p2-q4',0,2,'p2',4)"><span class="mcq-letter">A</span>The brain processes pain signals faster than motor signals</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q4',1,2,'p2',4)"><span class="mcq-letter">B</span>Pain receptors are slower to activate than motor neurons</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q4',2,2,'p2',4)"><span class="mcq-letter">C</span>The reflex arc is processed in the spinal cord without waiting for the brain</button>
+              <button class="mcq-opt" onclick="answerMCQ('p2-q4',3,2,'p2',4)"><span class="mcq-letter">D</span>The autonomic nervous system overrides voluntary movement</button>
+            </div>
+            <div class="mcq-feedback" id="p2-q4-fb" style="display:none;"><span class="mcq-fb-icon" id="p2-q4-icon"></span><p class="mcq-fb-text" id="p2-q4-text"></p></div>
+          </div>
+          <div class="mcq-score" id="p2-score"></div>
+        </div>
+
+        <div class="divider"></div>
+        <label class="ta-label">Trace the complete pathway of the signal from the moment the nociceptor in your foot fires to the moment your foot withdraws. Name the divisions of the nervous system involved, the direction of signal travel at each stage, and the role of the spinal cord in the reflex response. Reference the Professor Dave Explains video and Marieb &amp; Keller (2021) to support your answer.</label>
+        <textarea class="rex-ta" id="ta-2" placeholder="When the nociceptor fires, the signal travels via the afferent (sensory) division of the PNS..." oninput="updateWC('ta-2','wc-2')"></textarea>
+        <div class="ta-footer">
+          <span class="ta-note"><span class="ta-note-dot"></span>Note-taking space only — not saved and will not be submitted.</span>
+          <button class="copy-btn" id="copy-2" onclick="copyTA('ta-2','copy-2')">Copy notes</button>
+        </div>
+        <p class="word-count" id="wc-2">0 words</p>
+        <div class="mylearn-notice"><div class="mylearn-dot"></div><p>Copy your pathway response and add it as a reply to your own Part 1 post on the Module 2 MyLearn Discussion board.</p></div>
+        <button class="action-btn primary" onclick="complete(2)">I have posted to MyLearn — move to Part 3</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3 -->
+  <div class="panel" id="panel-3">
+    <div class="part-card">
+      <div class="part-accent accent-receptor"></div>
+      <div class="part-card-header">
+        <p class="part-eyebrow">Part 3 of 3 &nbsp;·&nbsp; ~20 minutes &nbsp;·&nbsp; Teacher's Pet (2018)</p>
+        <h2 class="part-title">Compare receptor types</h2>
+        <p class="part-desc">Your foot stepped on a sharp object and a nociceptor fired. But what if the stimulus were different — heat, pressure, or a chemical irritant? This part asks you to compare receptor types by applying them to modified versions of the same scenario.</p>
+      </div>
+      <div class="part-body">
+        <div class="resource-tag compare">▶ Teacher's Pet (2018) — The Sensory Receptors</div>
+        <div class="scenario-callout">
+          <div class="scenario-callout-icon">🦶</div>
+          <p>Same foot. Different stimulus. Watch the Teacher's Pet video on sensory receptors, then use what you learn to answer: <strong>which receptor would fire, and why, if the stimulus were different?</strong></p>
+        </div>
+        <div class="instr">
+          <strong>Step 1.</strong> Watch the Teacher's Pet video on sensory receptors in your module resources.<br><br>
+          <strong>Step 2.</strong> Answer the knowledge check questions below.<br><br>
+          <strong>Step 3.</strong> Select each receptor type and explain which modified stimulus would activate it and why.<br><br>
+          <strong>Step 4.</strong> Write your synthesis response and post it to MyLearn.
+        </div>
+
+        <div class="mcq-set">
+          <p class="mcq-set-label">📋 Knowledge check — receptor types</p>
+          <div class="mcq-card" id="p3-q0">
+            <p class="mcq-num">Q1 of 5</p>
+            <p class="mcq-q">If you stood on a hot surface instead of a sharp object, which receptor type would be primarily activated?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p3-q0',0,2,'p3',0)"><span class="mcq-letter">A</span>Mechanoreceptor</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q0',1,2,'p3',0)"><span class="mcq-letter">B</span>Chemoreceptor</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q0',2,2,'p3',0)"><span class="mcq-letter">C</span>Thermoreceptor</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q0',3,2,'p3',0)"><span class="mcq-letter">D</span>Photoreceptor</button>
+            </div>
+            <div class="mcq-feedback" id="p3-q0-fb" style="display:none;"><span class="mcq-fb-icon" id="p3-q0-icon"></span><p class="mcq-fb-text" id="p3-q0-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p3-q1">
+            <p class="mcq-num">Q2 of 5</p>
+            <p class="mcq-q">Mechanoreceptors in the skin respond primarily to:</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p3-q1',0,0,'p3',1)"><span class="mcq-letter">A</span>Physical deformation — pressure, touch, stretch, and vibration</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q1',1,0,'p3',1)"><span class="mcq-letter">B</span>Chemical changes in the surrounding tissue</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q1',2,0,'p3',1)"><span class="mcq-letter">C</span>Changes in temperature above and below body temperature</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q1',3,0,'p3',1)"><span class="mcq-letter">D</span>Electromagnetic radiation in the visible spectrum</button>
+            </div>
+            <div class="mcq-feedback" id="p3-q1-fb" style="display:none;"><span class="mcq-fb-icon" id="p3-q1-icon"></span><p class="mcq-fb-text" id="p3-q1-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p3-q2">
+            <p class="mcq-num">Q3 of 5</p>
+            <p class="mcq-q">Photoreceptors are classified as a special sense receptor. Where are they located?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p3-q2',0,3,'p3',2)"><span class="mcq-letter">A</span>Skin of the foot</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q2',1,3,'p3',2)"><span class="mcq-letter">B</span>Olfactory epithelium of the nose</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q2',2,3,'p3',2)"><span class="mcq-letter">C</span>Taste buds of the tongue</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q2',3,3,'p3',2)"><span class="mcq-letter">D</span>Retina of the eye</button>
+            </div>
+            <div class="mcq-feedback" id="p3-q2-fb" style="display:none;"><span class="mcq-fb-icon" id="p3-q2-icon"></span><p class="mcq-fb-text" id="p3-q2-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p3-q3">
+            <p class="mcq-num">Q4 of 5</p>
+            <p class="mcq-q">Which receptor type would be activated if a chemical irritant — such as an acid — contacted the skin of your foot?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p3-q3',0,1,'p3',3)"><span class="mcq-letter">A</span>Thermoreceptor</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q3',1,1,'p3',3)"><span class="mcq-letter">B</span>Chemoreceptor</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q3',2,1,'p3',3)"><span class="mcq-letter">C</span>Mechanoreceptor</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q3',3,1,'p3',3)"><span class="mcq-letter">D</span>Proprioceptor</button>
+            </div>
+            <div class="mcq-feedback" id="p3-q3-fb" style="display:none;"><span class="mcq-fb-icon" id="p3-q3-icon"></span><p class="mcq-fb-text" id="p3-q3-text"></p></div>
+          </div>
+          <div class="mcq-card" id="p3-q4">
+            <p class="mcq-num">Q5 of 5</p>
+            <p class="mcq-q">All sensory receptor types share one common function. Which of the following best describes it?</p>
+            <div class="mcq-opts">
+              <button class="mcq-opt" onclick="answerMCQ('p3-q4',0,0,'p3',4)"><span class="mcq-letter">A</span>Converting a specific type of stimulus into an electrical signal the nervous system can process</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q4',1,0,'p3',4)"><span class="mcq-letter">B</span>Transmitting motor commands from the CNS to effector organs</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q4',2,0,'p3',4)"><span class="mcq-letter">C</span>Regulating hormone release in response to internal stimuli</button>
+              <button class="mcq-opt" onclick="answerMCQ('p3-q4',3,0,'p3',4)"><span class="mcq-letter">D</span>Integrating sensory and motor information in the spinal cord</button>
+            </div>
+            <div class="mcq-feedback" id="p3-q4-fb" style="display:none;"><span class="mcq-fb-icon" id="p3-q4-icon"></span><p class="mcq-fb-text" id="p3-q4-text"></p></div>
+          </div>
+          <div class="mcq-score" id="p3-score"></div>
+        </div>
+
+        <div class="divider"></div>
+        
+        <p style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px;">Modified scenario — match each receptor to its stimulus</p>
+        <p style="font-size:13.5px;color:var(--ink-mid);line-height:1.65;margin-bottom:14px;">Same foot, different stimulus. Select a receptor on the left, then select the stimulus on the right that would activate it. Correct matches turn green.</p>
+
+        <div class="matching-wrap">
+          <div class="matching-grid">
+            <div>
+              <p class="matching-col-label">Receptor type</p>
+              <div class="match-item match-receptor" id="mr-noci" data-receptor="noci" onclick="selectReceptor('noci')">
+                Nociceptor <span class="match-tick">✓</span>
+              </div>
+              <div class="match-item match-receptor" id="mr-thermo" data-receptor="thermo" onclick="selectReceptor('thermo')">
+                Thermoreceptor <span class="match-tick">✓</span>
+              </div>
+              <div class="match-item match-receptor" id="mr-mechano" data-receptor="mechano" onclick="selectReceptor('mechano')">
+                Mechanoreceptor <span class="match-tick">✓</span>
+              </div>
+              <div class="match-item match-receptor" id="mr-chemo" data-receptor="chemo" onclick="selectReceptor('chemo')">
+                Chemoreceptor <span class="match-tick">✓</span>
+              </div>
+            </div>
+            <div>
+              <p class="matching-col-label">Modified stimulus to the foot</p>
+              <div class="match-item match-stimulus" id="ms-acid" data-stimulus="acid" data-correct="chemo" onclick="selectStimulus('acid','chemo')">
+                A chemical irritant — acid — contacts the skin
+              </div>
+              <div class="match-item match-stimulus" id="ms-heat" data-stimulus="heat" data-correct="thermo" onclick="selectStimulus('heat','thermo')">
+                You step onto a hot surface — temperature rises sharply
+              </div>
+              <div class="match-item match-stimulus" id="ms-sharp" data-stimulus="sharp" data-correct="noci" onclick="selectStimulus('sharp','noci')">
+                A sharp object penetrates the skin — tissue damage occurs
+              </div>
+              <div class="match-item match-stimulus" id="ms-pressure" data-stimulus="pressure" data-correct="mechano" onclick="selectStimulus('pressure','mechano')">
+                Sustained pressure applied to the sole of the foot
+              </div>
+            </div>
+          </div>
+          <div class="match-score-row">
+            <div class="match-score" id="match-score"></div>
+            <button class="match-reset" id="match-reset-btn" onclick="resetMatching()" style="display:none;">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <label class="ta-label">Synthesis question — Across the three parts of this activity, you have identified a receptor, traced a pathway, and compared receptor types. In your own words, explain how the principle of receptor specificity — the idea that each receptor responds to only one type of stimulus — contributes to the nervous system's ability to accurately detect and interpret the environment. Reference both the Teacher's Pet video and Marieb &amp; Keller (2021) in your response.</label>
+        <textarea class="rex-ta" id="ta-3" placeholder="Receptor specificity means that each receptor type is activated only by its adequate stimulus. This means the nervous system can..." oninput="updateWC('ta-3','wc-3')"></textarea>
+        <div class="ta-footer">
+          <span class="ta-note"><span class="ta-note-dot"></span>Note-taking space only — not saved and will not be submitted.</span>
+          <button class="copy-btn" id="copy-3" onclick="copyTA('ta-3','copy-3')">Copy notes</button>
+        </div>
+        <p class="word-count" id="wc-3">0 words</p>
+        <div class="mylearn-notice"><div class="mylearn-dot"></div><p>Copy your synthesis response and add it as a final reply to your own post on the Module 2 MyLearn Discussion board. Bring all three responses to your next live session.</p></div>
+        <button class="action-btn success" onclick="complete(3)">I have completed all three parts</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETION -->
+  <div class="panel" id="panel-done">
+    <div class="completion">
+      <div class="comp-icon">🧠</div>
+      <h2 class="comp-title">Activity complete</h2>
+      <p class="comp-body">You have identified the receptor activated by a painful stimulus, traced the complete sensory and motor pathway through the nervous system, and compared receptor types by applying them to modified versions of the same scenario.<br><br>Your three responses are on the MyLearn discussion board. Bring them to your next live session.</p>
+      <div class="comp-meta">
+        <span class="comp-item"><span class="comp-dot"></span>Receptor identified</span>
+        <span class="comp-item"><span class="comp-dot"></span>Pathway traced</span>
+        <span class="comp-item"><span class="comp-dot"></span>Receptor types compared</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const state = { completed: [] };
+
+const MCQ_ANSWERS = {
+  p1: [2,1,0,2,1],
+  p2: [1,2,0,3,2],
+  p3: [2,0,3,1,0]
+};
+
+const MCQ_EXP = {
+  p1: [
+    "Nociceptors are free nerve endings that respond to actual or potential tissue damage — including mechanical stimuli like a sharp object penetrating the skin.",
+    "Nociceptors are the receptor class specifically activated by damaging stimuli — mechanical, thermal, or chemical — producing the sensation of pain.",
+    "Stepping on a sharp object activates receptors in the skin and underlying tissues — this is general somatic sensation, arising from the body surface and musculoskeletal structures.",
+    "Transduction is the conversion of a stimulus into a graded electrical potential by the receptor. This is always the first step in sensory perception — before integration or perception.",
+    "Afferent (sensory) neurons carry signals toward the CNS. Afferent means toward — the opposite of efferent, which carries signals away from the CNS."
+  ],
+  p2: [
+    "The afferent (sensory) division of the PNS carries signals from receptors toward the spinal cord and brain. Afferent means toward the CNS.",
+    "For rapid reflexes, integration occurs in the spinal cord via interneurons — this allows the motor response to begin before the signal reaches the brain, which is why withdrawal happens before conscious pain.",
+    "Withdrawing your foot is a voluntary skeletal muscle movement — even if it feels automatic, the final motor command travels via the somatic efferent pathway to skeletal muscle fibres.",
+    "Transduction is the term for converting a stimulus into an electrical signal. Integration comes later; propagation describes signal travel; perception is the conscious result.",
+    "The reflex arc is processed entirely within the spinal cord. The motor response is initiated before the signal reaches the cerebral cortex — which is why withdrawal happens in milliseconds, before conscious awareness of pain."
+  ],
+  p3: [
+    "Thermoreceptors detect temperature changes — both warming above and cooling below normal body temperature. Stepping on a hot surface activates thermoreceptors, particularly heat nociceptors at high temperatures.",
+    "Mechanoreceptors respond to physical deformation of tissue — pressure, touch, vibration, and stretch. They do not respond to temperature or chemical changes.",
+    "Photoreceptors (rods and cones) are located in the retina of the eye. They are highly specialised for detecting electromagnetic radiation in the visible spectrum — not found in the skin.",
+    "Chemoreceptors respond to chemical changes — including acids, irritants, and changes in pH. A chemical irritant on the skin would activate cutaneous chemoreceptors.",
+    "All sensory receptors share the fundamental function of transduction — converting a specific form of stimulus energy into an electrical signal that the nervous system can process."
+  ]
+};
+
+const mcqState = { p1:{}, p2:{}, p3:{} };
+
+function answerMCQ(qid, chosen, correct, prefix, idx) {
+  if (mcqState[prefix][idx] !== undefined) return;
+  mcqState[prefix][idx] = chosen;
+  const opts = document.querySelectorAll('#' + qid + ' .mcq-opt');
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    else if (i === chosen && chosen !== correct) btn.classList.add('wrong');
+  });
+  if (chosen !== correct) opts[correct].classList.add('reveal');
+  const fb = document.getElementById(qid + '-fb');
+  const icon = document.getElementById(qid + '-icon');
+  const text = document.getElementById(qid + '-text');
+  fb.style.display = 'flex';
+  if (chosen === correct) {
+    icon.textContent = '✅';
+    fb.style.background = 'var(--correct-lt)';
+    fb.style.border = '1px solid #BBF7D0';
+  } else {
+    icon.textContent = '❌';
+    fb.style.background = 'var(--wrong-lt)';
+    fb.style.border = '1px solid #FECACA';
+  }
+  text.textContent = MCQ_EXP[prefix][idx];
+  document.getElementById(qid).classList.add('answered');
+  updateMCQScore(prefix);
+}
+
+function updateMCQScore(prefix) {
+  const total = MCQ_ANSWERS[prefix].length;
+  const answered = Object.keys(mcqState[prefix]).length;
+  const correct = Object.entries(mcqState[prefix]).filter(([i,v]) => v === MCQ_ANSWERS[prefix][i]).length;
+  const el = document.getElementById(prefix + '-score');
+  if (answered === total) {
+    el.textContent = correct === total
+      ? '✓ ' + correct + '/' + total + ' — all correct!'
+      : correct + '/' + total + ' correct — review the explanations above before moving on.';
+  } else {
+    el.textContent = answered + ' of ' + total + ' answered';
+  }
+}
+
+function toggleReceptor(el) {
+  el.classList.toggle('selected');
+  const ta = el.querySelector('.receptor-ta');
+  if (el.classList.contains('selected')) ta.focus();
+}
+
+function updateWC(taId, wcId) {
+  const val = document.getElementById(taId).value.trim();
+  const wc = val ? val.split(/\s+/).length : 0;
+  const el = document.getElementById(wcId);
+  el.textContent = wc + (wc === 1 ? ' word' : ' words');
+  el.classList.toggle('active', wc > 15);
+}
+
+function copyTA(taId, btnId) {
+  const val = document.getElementById(taId).value;
+  if (!val.trim()) return;
+  navigator.clipboard.writeText(val).then(() => {
+    const btn = document.getElementById(btnId);
+    btn.classList.add('copied');
+    btn.textContent = '✓ Copied';
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = 'Copy notes'; }, 2500);
+  });
+}
+
+function goTo(part) {
+  ['1','2','3','done'].forEach(p => {
+    const panel = document.getElementById('panel-' + p);
+    if (panel) panel.classList.remove('visible');
+  });
+  document.getElementById('panel-' + part).classList.add('visible');
+  [1,2,3].forEach(p => {
+    const tab = document.getElementById('tab-' + p);
+    if (!tab) return;
+    tab.classList.remove('active');
+    tab.classList.toggle('done', state.completed.includes(p));
+  });
+  const active = document.getElementById('tab-' + part);
+  if (active) { active.classList.add('active'); active.classList.remove('done'); }
+  updateProgress();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function complete(part) {
+  if (!state.completed.includes(part)) state.completed.push(part);
+  updateProgress();
+  if (part < 3) {
+    goTo(part + 1);
+  } else {
+    [1,2,3].forEach(p => {
+      const tab = document.getElementById('tab-' + p);
+      if (tab) { tab.classList.remove('active'); tab.classList.add('done'); }
+    });
+    ['1','2','3'].forEach(p => document.getElementById('panel-' + p).classList.remove('visible'));
+    document.getElementById('panel-done').classList.add('visible');
+  }
+}
+
+function updateProgress() {
+  [1,2,3].forEach(p => {
+    const seg = document.getElementById('prog-' + p);
+    if (!seg) return;
+    seg.classList.remove('active','done');
+    if (state.completed.includes(p)) {
+      seg.classList.add('done');
+    } else {
+      const panel = document.getElementById('panel-' + p);
+      if (panel && panel.classList.contains('visible')) seg.classList.add('active');
+    }
+  });
+}
+
+  // ── Matching activity ──────────────────────────────────────────────────────
+  let selectedReceptor = null;
+  const matchState = {}; // receptor -> stimulus matched
+
+  function selectReceptor(receptor) {
+    const el = document.getElementById('mr-' + receptor);
+    if (el.classList.contains('matched')) return;
+
+    // Deselect previous
+    if (selectedReceptor && selectedReceptor !== receptor) {
+      document.getElementById('mr-' + selectedReceptor).classList.remove('selected');
+    }
+
+    if (selectedReceptor === receptor) {
+      el.classList.remove('selected');
+      selectedReceptor = null;
+    } else {
+      el.classList.add('selected');
+      selectedReceptor = receptor;
+    }
+  }
+
+  function selectStimulus(stimulus, correct) {
+    const stimEl = document.getElementById('ms-' + stimulus);
+    if (stimEl.classList.contains('matched')) return;
+    if (!selectedReceptor) return;
+
+    const receptorEl = document.getElementById('mr-' + selectedReceptor);
+
+    if (selectedReceptor === correct) {
+      // Correct match
+      receptorEl.classList.remove('selected');
+      receptorEl.classList.add('matched');
+      stimEl.classList.add('matched');
+      matchState[selectedReceptor] = stimulus;
+      selectedReceptor = null;
+      updateMatchScore();
+    } else {
+      // Wrong — flash both
+      receptorEl.classList.add('wrong-flash');
+      stimEl.classList.add('wrong-flash');
+      setTimeout(() => {
+        receptorEl.classList.remove('wrong-flash');
+        stimEl.classList.remove('wrong-flash');
+      }, 400);
+    }
+  }
+
+  function updateMatchScore() {
+    const total = 4;
+    const matched = Object.keys(matchState).length;
+    const scoreEl = document.getElementById('match-score');
+    const resetBtn = document.getElementById('match-reset-btn');
+    if (matched === total) {
+      scoreEl.textContent = '✓ All 4 matched correctly — well done!';
+      resetBtn.style.display = 'inline-flex';
+    } else {
+      scoreEl.textContent = matched + ' of ' + total + ' matched';
+      if (matched > 0) resetBtn.style.display = 'inline-flex';
+    }
+  }
+
+  function resetMatching() {
+    selectedReceptor = null;
+    Object.keys(matchState).forEach(k => delete matchState[k]);
+    ['noci','thermo','mechano','chemo'].forEach(r => {
+      const el = document.getElementById('mr-' + r);
+      el.classList.remove('matched','selected','wrong-flash');
+    });
+    ['acid','heat','sharp','pressure'].forEach(s => {
+      const el = document.getElementById('ms-' + s);
+      el.classList.remove('matched','wrong-flash');
+    });
+    document.getElementById('match-score').textContent = '';
+    document.getElementById('match-reset-btn').style.display = 'none';
+  }
+
+</script>
+</body>
+</html>
